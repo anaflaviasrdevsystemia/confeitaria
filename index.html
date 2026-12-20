@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Confeitaria da Edvânia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sistema de gestão (estilo ERP) — neutro, organizado, sem enfeite.
+   IDEA: um ERP de bolso com três áreas: lançar entrega, cadastro de clientes, painel financeiro.
+   PICTURE: em cada menu, a própria ferramenta: formulário, lista de cadastro, indicadores e gráficos.
+   COLOUR and TYPE: fundo branco, tinta grafite, terracota só em ações e destaques; Inter.
+   LAYOUT: celular com abas embaixo; acima de 900px, menu lateral. */
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#1F2328;--mute:#667085;--line:#EAECF0;--soft:#FAFAFA;--terra:#B4532A;--terra2:#A2461F;--tbg:#FBEEE7;--ok:#2E7253;--okbg:#E7F3ED;--amb:#D9894F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-feature-settings:"tnum"}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .in{height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.logo i{width:28px;height:28px;border-radius:7px;background:var(--terra);display:grid;place-items:center;color:#fff;font:700 13px Inter;font-style:normal}
+.sync{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.sync.on::before{background:var(--ok)}.sync.warn::before{background:var(--amb)}
+.logo{white-space:nowrap;overflow:hidden}
+@media(max-width:420px){.sync{font-size:0;gap:0}.sync::before{width:9px;height:9px}}
+@media(max-width:340px){.logo{font-size:15px}.page{padding-inline:12px}.nav a{font-size:12px}}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:62px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
+.nav a svg{width:22px;height:22px}
+.nav a.on{color:var(--terra2)}
+.nav a.on::before{content:"";position:absolute;top:0;width:36px;height:3px;border-radius:0 0 3px 3px;background:var(--terra)}
+.nav a{position:relative}
+.page{max-width:1100px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
+@media(min-width:900px){
+  .nav{top:57px;right:auto;bottom:0;width:220px;display:flex;flex-direction:column;gap:4px;padding:16px 12px;border-top:0;border-right:1px solid var(--line)}
+  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:8px;font-size:15px}
+  .nav a.on{background:var(--tbg)}.nav a.on::before{display:none}
+  .page{margin-left:220px;padding:28px 32px 48px;max-width:none}
+  .page>section{max-width:1040px}
+}
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.ph h1{font-size:22px;font-weight:700}
+.ph p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.btn{height:44px;padding:0 16px;border-radius:8px;background:var(--terra);color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+.btn2{height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);font-weight:600;font-size:15px;white-space:nowrap;background:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:15px;font-weight:600}
+.ch .lk{font-size:13px;font-weight:600;color:var(--terra2);min-height:36px}
+.mut{color:var(--mute);font-size:13px}
+.empty{padding:32px 20px;text-align:center;color:var(--mute);font-size:15px}
+</style>
+<header class="top"><div class="in">
+  <div class="logo"><i>CE</i>Confeitaria da Edvânia</div>
+  <span class="sync" id="sync">Carregando…</span>
+</div></header>
+
+<nav class="nav" aria-label="Menu">
+  <a href="#entrega" data-tab="entrega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nova entrega</a>
+  <a href="#clientes" data-tab="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l1.5-5h15L21 10M4 10v10h16V10M3 10h18M9 20v-6h6v6"/></svg>Clientes</a>
+  <a href="#painel" data-tab="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Painel</a>
+</nav>
+
+<main class="page">
+
+<style>
+.fgrid{display:grid;gap:16px}
+@media(min-width:900px){.fgrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+.fbody{padding:4px 16px 18px}
+.f{margin-top:16px}
+.f>label,.f>.fl{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.inp{width:100%;height:48px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:16px}
+textarea.inp{height:84px;padding:10px 12px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{display:grid;gap:6px}
+.opt{min-height:52px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);text-align:left;font-size:15px;display:flex;align-items:center;gap:10px;background:#fff}
+.opt::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid #D0D5DD;flex:none}
+.opt span{flex:1;font-weight:500;line-height:1.3}.opt small{color:var(--mute);font-size:12px;white-space:nowrap}
+.opt[aria-pressed=true]{border-color:var(--terra);background:var(--tbg)}
+.opt[aria-pressed=true]::before{border:5px solid var(--terra)}
+.qty{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty:last-child{border-bottom:0}
+.qty b{display:block;font-weight:600;font-size:15px}.qty small{color:var(--mute);font-size:13px}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stp button{width:46px;height:46px;font-size:22px;color:var(--terra2)}
+.stp input{width:58px;height:46px;text-align:center;border:0;border-inline:1px solid var(--line);background:var(--soft);font-size:18px;font-weight:600;-moz-appearance:textfield}
+.stp input::-webkit-inner-spin-button{-webkit-appearance:none}
+.tot{margin-top:16px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px;font-weight:500}
+.tot b{font-size:28px;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.02em}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin-top:8px;font-weight:500;font-size:15px;text-align:left}
+.sw{width:46px;height:26px;border-radius:99px;background:#D0D5DD;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.tog[aria-checked=true] .sw{background:var(--ok)}.tog[aria-checked=true] .sw::after{transform:translateX(20px)}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts .btn{flex:1;height:52px;font-size:16px}
+.acts .btn2{height:52px}
+.del{color:var(--terra2)}.del.arm{background:var(--terra2);color:#fff;border-color:transparent}
+.edit-banner{background:var(--tbg);color:var(--terra2);font-size:14px;font-weight:600;padding:10px 16px;border-bottom:1px solid var(--line)}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 16px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.mini:last-child{border-bottom:0}
+.mini b{font-weight:600;font-size:15px;line-height:1.3}
+.mini .v{font-weight:600;white-space:nowrap;text-align:right}
+.mini small{color:var(--mute);font-size:13px}
+</style>
+<section id="t-entrega" hidden>
+  <div class="ph"><div><h1 id="fTitle">Nova entrega</h1><p>Lance o que foi entregue hoje</p></div></div>
+  <div class="fgrid">
+    <div class="card">
+      <div class="edit-banner" id="fBanner" hidden></div>
+      <div class="fbody">
+        <div class="f"><label for="fData">Data da entrega</label><input class="inp" type="date" id="fData"></div>
+        <div class="f"><span class="fl">Cliente</span><div class="opts" id="fCli"></div></div>
+        <div class="f"><span class="fl">Itens</span>
+          <div class="qty"><div><b>Bolo confeitado</b><small id="uConf"></small></div>
+            <div class="stp"><button data-step="conf:-1" aria-label="Menos confeitado">−</button><input id="qConf" type="number" inputmode="numeric" min="0" value="0" aria-label="Quantidade de bolo confeitado"><button data-step="conf:1" aria-label="Mais confeitado">+</button></div></div>
+          <div class="qty"><div><b>Bolo de pote</b><small id="uPote"></small></div>
+            <div class="stp"><button data-step="pote:-1" aria-label="Menos pote">−</button><input id="qPote" type="number" inputmode="numeric" min="0" value="0" aria-label="Quantidade de bolo de pote"><button data-step="pote:1" aria-label="Mais pote">+</button></div></div>
+        </div>
+        <div class="tot"><span>Valor total</span><b id="fTot">R$ 0,00</b></div>
+        <button class="tog" id="fPago" role="switch" aria-checked="false"><span>Pagamento já recebido</span><span class="sw"></span></button>
+        <div class="acts"><button class="btn2" id="fCancel" hidden>Cancelar</button><button class="btn2 del" id="fDel" hidden>Excluir</button><button class="btn" id="fSave">Salvar entrega</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Últimas entregas</h2><a class="lk" href="#painel" style="text-decoration:none;display:flex;align-items:center">Ver painel</a></div>
+      <div id="recent"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cgrid{display:grid;gap:12px}
+@media(min-width:700px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;text-align:left;display:grid;gap:10px;transition:border-color .15s}
+.ccard:hover{border-color:#D0D5DD}
+.ccard .hd{display:flex;align-items:center;gap:12px}
+.av{width:40px;height:40px;border-radius:10px;background:var(--tbg);color:var(--terra2);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.ccard h3{font-size:16px;font-weight:600;line-height:1.3}
+.ccard .ln{display:flex;gap:8px;font-size:14px;color:var(--mute);align-items:flex-start}
+.ccard .ln svg{width:16px;height:16px;flex:none;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:4px 8px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tag.t{background:var(--tbg);border-color:transparent;color:var(--terra2)}
+.srch{margin-bottom:12px}
+</style>
+<section id="t-clientes" hidden>
+  <div class="ph"><div><h1>Clientes</h1><p id="cCount">Cadastro de quem recebe os bolos</p></div><button class="btn" id="cNew">+ Novo cliente</button></div>
+  <input class="inp srch" id="cSearch" type="search" placeholder="Buscar cliente…" aria-label="Buscar cliente">
+  <div class="cgrid" id="cList"></div>
+</section>
+
+<style>
+.mnav{display:flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;height:44px}
+.mnav button{width:44px;height:42px;font-size:20px;color:var(--mute)}
+.mnav span{min-width:150px;text-align:center;font-weight:600;font-size:15px;border-inline:1px solid var(--line);line-height:42px;padding:0 10px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--k,var(--line))}
+.kpi small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.kpi b{display:block;font-size:clamp(19px,5.4vw,26px);font-weight:700;margin-top:6px;white-space:nowrap;letter-spacing:-.02em}
+.kpi em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:2px}
+.kpi.main b{color:var(--terra2)}
+.pgrid{display:grid;gap:14px;margin-top:14px}
+@media(max-width:899px){.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}}
+@media(min-width:900px){.pgrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.pgrid .wide{grid-column:1/-1}}
+.chart{padding:16px}
+.days{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:1px solid var(--line)}
+.days div{flex:1;height:100%;display:flex;align-items:flex-end}
+.days i{display:block;width:100%;background:var(--terra);border-radius:2px 2px 0 0;min-height:0;transition:height .5s ease}
+.days div.hj i{background:var(--terra2)}
+.days div.z i{background:var(--line);height:2px!important}
+.dlb{display:flex;gap:2px;margin-top:6px}
+.dlb span{flex:1;font-size:12px;color:var(--mute);text-align:center;overflow:visible;white-space:nowrap}
+.hrow{display:grid;grid-template-columns:70px minmax(0,1fr) 96px;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.hrow .tr{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.hrow .tr i{display:block;height:100%;background:var(--terra);border-radius:5px;transition:width .5s ease}
+.hrow.cur span:first-child{font-weight:700;color:var(--terra2)}
+.hrow b{text-align:right;font-weight:600;white-space:nowrap}
+.cli{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);transition:background .15s}
+.cli:last-child{border-bottom:0}
+.cli:hover{background:var(--soft)}.cli.on{background:var(--tbg)}
+.cli b{font-weight:600;font-size:15px;line-height:1.3}
+.cli .v{font-weight:600;font-size:15px;white-space:nowrap;text-align:right}
+.cli small{color:var(--mute);font-size:13px}
+.cli .due{color:var(--terra2);font-size:13px;text-align:right;white-space:nowrap}
+.cli .tr{grid-column:1/3;height:4px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.cli .tr i{display:block;height:100%;background:var(--terra);border-radius:4px}
+.th,.row{display:grid;grid-template-columns:80px minmax(0,1fr) 110px 104px 44px;gap:12px;align-items:center;padding:0 16px}
+.th{height:38px;background:var(--soft);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute)}
+.th span:nth-child(3),.row .val{text-align:right}
+.row{min-height:58px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.row:last-child{border-bottom:0}.row:hover{background:var(--soft)}
+.row .dt{font-size:14px;color:var(--mute);white-space:nowrap}
+.row b{display:block;font-weight:600;font-size:15px;line-height:1.3;padding-top:8px}
+.row small{display:block;color:var(--mute);font-size:13px;padding-bottom:8px}
+.row .val{font-weight:600;white-space:nowrap}
+.st{justify-self:start;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:600;white-space:nowrap;min-height:30px}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.due{background:var(--tbg);color:var(--terra2)}
+.rm{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.rm:hover{background:var(--tbg);color:var(--terra2)}
+.rm.arm{width:auto;padding:0 10px;background:var(--terra2);color:#fff;font-size:12px;font-weight:600}
+.rm svg{width:18px;height:18px}
+@media(max-width:640px){
+  .th{display:none}
+  .row{grid-template-columns:minmax(0,1fr) auto auto;gap:2px 8px;padding:12px 8px 12px 16px}
+  .row .dt{grid-column:1/4;order:-1;font-size:12px}
+  .row b{padding-top:0}.row small{padding-bottom:0}
+  .row .val{grid-column:2;grid-row:2}.row .st{grid-column:2;grid-row:3;justify-self:end}
+  .row .rm{grid-column:3;grid-row:2/4}
+}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding:16px}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+</style>
+<section id="t-painel" hidden>
+  <div class="ph">
+    <div><h1>Painel financeiro</h1><p>Faturamento e recebimentos</p></div>
+    <div class="mnav"><button id="prev" aria-label="Mês anterior">‹</button><span id="mes">—</span><button id="next" aria-label="Próximo mês">›</button></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi main" style="--k:var(--terra)"><small>Faturamento</small><b id="kTot">R$ 0,00</b><em id="kTotD"></em></div>
+    <div class="kpi" style="--k:var(--ok)"><small>Recebido</small><b id="kRec">R$ 0,00</b><em id="kRecD"></em></div>
+    <div class="kpi" style="--k:var(--amb)"><small>A receber</small><b id="kDue">R$ 0,00</b><em id="kDueD"></em></div>
+    <div class="kpi"><small>Bolos entregues</small><b id="kBol">0</b><em id="kBolD"></em></div>
+  </div>
+  <div class="pgrid">
+    <div class="card o3"><div class="ch"><h2>Faturamento por dia</h2><span class="mut" id="dMax"></span></div>
+      <div class="chart"><div class="days" id="days"></div><div class="dlb" id="dlb"></div></div></div>
+    <div class="card o4"><div class="ch"><h2>Últimos 6 meses</h2></div><div class="chart" id="hist" style="padding-block:10px"></div></div>
+    <div class="card o1"><div class="ch"><h2>Por cliente</h2><button class="lk" id="limpa" hidden>Limpar filtro</button></div><div id="clis"></div></div>
+    <div class="card o5"><div class="ch"><h2>Relatório</h2></div>
+      <div class="tools"><button class="btn2" id="bResumo">Copiar resumo do mês</button><button class="btn2" id="bBackup">Copiar backup</button><button class="btn2" id="bRestore">Restaurar backup</button></div>
+      <p class="note" style="padding:0 16px 16px;margin:0">O resumo vai pronto para colar no WhatsApp. O backup guarda todos os clientes e entregas.</p>
+      <div class="acct" id="acct" hidden><span id="uEmail"></span><button id="bSair">Sair</button></div></div>
+    <div class="card wide o2"><div class="ch"><h2 id="lt">Lançamentos</h2><span class="mut" id="ltN"></span></div>
+      <div class="th"><span>Data</span><span>Cliente / itens</span><span>Valor</span><span>Status</span><span></span></div>
+      <div id="lista"></div></div>
+  </div>
+  <p class="note" id="nota"></p>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(16,18,22,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.open{opacity:1;pointer-events:auto}
+.sheet{background:#fff;width:100%;max-width:540px;max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;transform:translateY(24px);transition:transform .25s ease}
+@media(min-width:640px){.ov{align-items:center}.sheet{border-radius:12px}}
+.ov.open .sheet{transform:none}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.sh h1{font-size:17px;font-weight:600}
+.x{width:40px;height:40px;border-radius:8px;color:var(--mute);font-size:18px}
+.sb{padding:4px 20px calc(20px + env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:11px 16px;border-radius:8px;font-weight:500;font-size:14px;z-index:20;transition:.25s;white-space:nowrap;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+<div class="ov" id="ovC" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTit">
+    <div class="sh"><h1 id="cTit">Novo cliente</h1><button class="x" data-close aria-label="Fechar">✕</button></div>
+    <div class="sb">
+      <div class="f"><label for="cNome">Nome do cliente *</label><input class="inp" id="cNome" autocomplete="off"></div>
+      <div class="f"><label for="cEnd">Endereço</label><input class="inp" id="cEnd" placeholder="Rua, número, bairro"></div>
+      <div class="two">
+        <div class="f"><label for="cTel">Telefone / WhatsApp</label><input class="inp" id="cTel" inputmode="tel" placeholder="(00) 00000-0000"></div>
+        <div class="f"><label for="cResp">Responsável</label><input class="inp" id="cResp" placeholder="Com quem falar"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="cPConf">Preço confeitado</label><input class="inp" id="cPConf" inputmode="decimal"></div>
+        <div class="f"><label for="cPPote">Preço bolo de pote</label><input class="inp" id="cPPote" inputmode="decimal"></div>
+      </div>
+      <div class="f"><label for="cObs">Observações</label><textarea class="inp" id="cObs" placeholder="Dia de entrega, forma de pagamento…"></textarea></div>
+      <p class="note">Mudar o preço vale para as próximas entregas. As já lançadas mantêm o preço da época.</p>
+      <div class="acts"><button class="btn2 del" id="cDel" hidden>Excluir</button><button class="btn" id="cSave">Salvar cliente</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ovR" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rTit">
+    <div class="sh"><h1 id="rTit">Restaurar backup</h1><button class="x" data-close aria-label="Fechar">✕</button></div>
+    <div class="sb">
+      <div class="f"><label for="rTxt">Cole aqui o texto do backup</label><textarea class="inp" id="rTxt" style="height:160px"></textarea></div>
+      <p class="note">Os clientes e entregas do backup serão juntados aos que já existem.</p>
+      <div class="acts"><button class="btn" id="rGo">Restaurar</button></div>
+    </div>
+  </div>
+</div>
+<style>
+.login{position:fixed;inset:0;z-index:30;background:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+.lbox{width:100%;max-width:360px;text-align:center}
+.lbox .lg{width:56px;height:56px;border-radius:14px;background:var(--terra);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;margin:0 auto 18px}
+.lbox h1{font-size:24px;font-weight:700}
+.lbox p{color:var(--mute);font-size:15px;margin:8px 0 24px}
+.gbtn{width:100%;height:52px;border-radius:10px;border:1px solid #D0D5DD;background:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600;font-size:16px}
+.gbtn svg{width:20px;height:20px}
+.lmsg{margin-top:16px;font-size:14px;color:var(--terra2)}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.acct button{color:var(--terra2);font-weight:600;min-height:36px}
+</style>
+<div class="login" id="login" hidden>
+  <div class="lbox">
+    <div class="lg">CE</div>
+    <h1>Confeitaria da Edvânia</h1>
+    <p id="lTxt">Entre com sua conta Google para ver e salvar as entregas.</p>
+    <button class="gbtn" id="gBtn"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="gTxt">Entrar com Google</span></button>
+    <p class="lmsg" id="lMsg" hidden></p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+{
+const CFG=window.CB_CONFIG||{};
+const SEED=[
+  {id:'maria',nome:"Maria's Panificação",pConf:32,pPote:6.9},
+  {id:'central',nome:'Supermercado Central',pConf:32,pPote:7.3},
+  {id:'fernandes',nome:'Panificadora e Lanchonete Fernandes',pConf:32,pPote:6.9}];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const hoje=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
+const n0=v=>{v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0};
+const money=v=>{v=Number(v);return isFinite(v)&&v>=0?Math.round(v*100)/100:0};
+const lerNum=v=>money(parseFloat(String(v).replace(/\s|R\$/g,'').replace(/\.(?=\d{3})/g,'').replace(',','.')));
+const fmtN=v=>money(v).toFixed(2).replace('.',',');
+const valor=e=>Math.round(e.conf*e.pConf*100+e.pote*e.pPote*100)/100;
+const pl=(n,s,p)=>n+' '+(n===1?s:p);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ini=n=>String(n).trim().split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const str=(v,max)=>String(v??'').slice(0,max);
+
+/* ===== dados ===== */
+const S={clientes:{},entregas:{}};
+const cleanC=(id,d)=>d&&d.nome?{id,nome:str(d.nome,80),end:str(d.end,160),tel:str(d.tel,30),resp:str(d.resp,60),obs:str(d.obs,400),pConf:money(d.pConf),pPote:money(d.pPote)}:null;
+const cleanE=(id,d)=>d&&okDate(d.data)&&d.cliente?{id,data:d.data,cliente:str(d.cliente,60),clienteNome:str(d.clienteNome,80),conf:n0(d.conf),pote:n0(d.pote),pConf:money(d.pConf),pPote:money(d.pPote),pago:!!d.pago}:null;
+const CLEAN={clientes:cleanC,entregas:cleanE};
+const nomeCli=e=>S.clientes[e.cliente]?.nome||e.clienteNome||'Cliente removido';
+
+let mode='local',sb=null,db=null,ro=false;
+let pend=[];
+const LS='cb2';
+function cacheSave(){try{localStorage.setItem(LS,JSON.stringify({S,pend,seeded:true}))}catch(e){}}
+function cacheLoad(){try{const c=JSON.parse(localStorage.getItem(LS)||'null');
+  if(c){for(const col of ['clientes','entregas'])for(const [id,d] of Object.entries(c.S?.[col]||{})){const v=CLEAN[col](id,d);if(v)S[col][id]=v}pend=Array.isArray(c.pend)?c.pend:[];return true}
+  const old=JSON.parse(localStorage.getItem('bolos-cache')||'null');
+  if(old&&old.ent){for(const [id,d] of Object.entries(old.ent)){const v=cleanE(id,d);if(v)S.entregas[id]=v}}
+ }catch(e){}return false}
+
+async function remote(op,col,id,dados){
+  if(mode==='supabase'){const r=op==='set'?await sb.from('registros').upsert({colecao:col,id,dados,atualizado_em:new Date().toISOString()}):await sb.from('registros').delete().eq('colecao',col).eq('id',id);if(r.error)throw r.error}
+  else if(mode==='claude'){const ref=db.collection(col).doc(id);op==='set'?await ref.set(dados):await ref.delete()}}
+async function persist(op,col,id,dados){
+  if(mode==='local'||ro)return;
+  try{await remote(op,col,id,dados)}catch(err){
+    if(err&&err.code==='invalid_argument'&&mode==='claude'){ro=true;$('nota').textContent='Você só pode visualizar. Peça acesso de edição para salvar.';return}
+    pend=pend.filter(p=>!(p.col===col&&p.id===id));pend.push({op,col,id,dados});cacheSave();setSync('warn','Sem internet — salvo no aparelho')}}
+async function flush(){if(mode==='local'||!pend.length)return;const q=pend.slice();
+  for(const p of q){try{await remote(p.op,p.col,p.id,p.dados);pend=pend.filter(x=>x!==p)}catch(e){break}}cacheSave();if(!pend.length)setSync('on','Sincronizado')}
+function put(col,obj){const {id,...d}=obj;S[col][id]=obj;cacheSave();renderAll();persist('set',col,id,d)}
+function drop(col,id){delete S[col][id];cacheSave();renderAll();persist('del',col,id)}
+function setSync(c,t){const s=$('sync');s.className='sync '+c;s.textContent=t}
+
+/* ===== utilidades de UI ===== */
+let tT;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),2300)}
+function openOv(id){const o=$(id);o.classList.add('open');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>o.querySelector('.x').focus({preventScroll:true}),60)}
+function closeOv(){document.querySelectorAll('.ov.open').forEach(o=>{o.classList.remove('open');o.setAttribute('aria-hidden','true')});document.body.style.overflow=''}
+function arm(btn,label,fn){if(btn.classList.contains('arm')){fn();return}
+  document.querySelectorAll('.arm').forEach(b=>{b.classList.remove('arm');if(b.dataset.html!=null)b.innerHTML=b.dataset.html});
+  btn.dataset.html=btn.innerHTML;btn.classList.add('arm');btn.textContent=label;
+  setTimeout(()=>{if(btn.isConnected&&btn.classList.contains('arm')){btn.classList.remove('arm');btn.innerHTML=btn.dataset.html}},3500)}
+async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(e){$('rTit').textContent='Copie o texto abaixo';$('rTxt').value=txt;$('rGo').hidden=true;openOv('ovR');setTimeout(()=>$('rTxt').select(),80)}}
+const cliList=()=>Object.values(S.clientes).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+const itens=e=>{const q=[];if(e.conf)q.push(pl(e.conf,'confeitado','confeitados'));if(e.pote)q.push(pl(e.pote,'pote','potes'));return q.join(' · ')||'sem itens'};
+const dLbl=d=>{if(d===hoje)return 'Hoje';const [,m,dd]=d.split('-');return dd+'/'+m};
+
+/* ===== abas ===== */
+const TABS=['entrega','clientes','painel'];
+function route(){let t=location.hash.slice(1);if(!TABS.includes(t))t='entrega';
+  TABS.forEach(x=>{$('t-'+x).hidden=x!==t});document.querySelectorAll('.nav a').forEach(a=>{a.classList.toggle('on',a.dataset.tab===t);a.toggleAttribute('aria-current',a.dataset.tab===t)});
+  window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ===== Nova entrega ===== */
+let cur=null;
+function novo(){const c=cliList()[0];cur={id:uid(),data:hoje,cliente:c?.id||'',conf:0,pote:0,pConf:c?.pConf||0,pPote:c?.pPote||0,pago:false,novo:true};syncForm()}
+function editar(id){const e=S.entregas[id];if(!e)return;cur={...e};syncForm();location.hash='entrega'}
+function syncForm(){
+  const ed=!cur.novo;$('fTitle').textContent=ed?'Editar entrega':'Nova entrega';
+  $('fBanner').hidden=!ed;if(ed)$('fBanner').textContent='Editando a entrega de '+dLbl(cur.data)+' · '+nomeCli(cur);
+  $('fCancel').hidden=!ed;$('fDel').hidden=!ed;$('fDel').classList.remove('arm');$('fDel').textContent='Excluir';
+  $('fSave').textContent=ed?'Salvar alterações':'Salvar entrega';$('fData').value=cur.data;
+  const cl=cliList();
+  $('fCli').innerHTML=cl.length?cl.map(c=>`<button class="opt" data-pick="${esc(c.id)}" aria-pressed="${cur.cliente===c.id}"><span>${esc(c.nome)}</span><small>pote ${brl(c.pPote)}</small></button>`).join(''):'<div class="empty" style="padding:16px">Cadastre um cliente no menu <b>Clientes</b>.</div>';
+  syncQty();$('fPago').setAttribute('aria-checked',cur.pago)}
+function syncQty(){$('qConf').value=cur.conf;$('qPote').value=cur.pote;
+  $('uConf').textContent=brl(cur.pConf)+' / un.';$('uPote').textContent=brl(cur.pPote)+' / un.';$('fTot').textContent=brl(valor(cur))}
+$('fCli').onclick=ev=>{const b=ev.target.closest('[data-pick]');if(!b)return;const c=S.clientes[b.dataset.pick];if(!c)return;
+  cur.cliente=c.id;const orig=S.entregas[cur.id];
+  if(!cur.novo&&orig&&orig.cliente===c.id){cur.pConf=orig.pConf;cur.pPote=orig.pPote}else{cur.pConf=c.pConf;cur.pPote=c.pPote}
+  $('fCli').querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));syncQty()};
+$('t-entrega').addEventListener('click',ev=>{const b=ev.target.closest('[data-step]');if(!b)return;const [k,d]=b.dataset.step.split(':');cur[k]=Math.max(0,cur[k]+Number(d));syncQty()});
+['qConf','qPote'].forEach(i=>$(i).addEventListener('input',()=>{cur[i==='qConf'?'conf':'pote']=n0($(i).value);$('fTot').textContent=brl(valor(cur))}));
+$('fData').onchange=()=>{if(okDate($('fData').value))cur.data=$('fData').value};
+$('fPago').onclick=()=>{cur.pago=!cur.pago;$('fPago').setAttribute('aria-checked',cur.pago)};
+$('fSave').onclick=()=>{
+  if(!S.clientes[cur.cliente]&&cur.novo){toast('Escolha o cliente');return}
+  if(!cur.conf&&!cur.pote){toast('Informe a quantidade de bolos');return}
+  const e=cleanE(cur.id,{...cur,clienteNome:nomeCli(cur)});if(!e)return;const era=cur.novo;
+  put('entregas',e);toast(era?'Entrega lançada':'Entrega atualizada');novo();
+  if(!era)location.hash='painel'};
+$('fCancel').onclick=()=>{novo();location.hash='painel'};
+$('fDel').onclick=()=>arm($('fDel'),'Confirmar',()=>{drop('entregas',cur.id);toast('Entrega excluída');novo();location.hash='painel'});
+function renderRecent(){const l=Object.values(S.entregas).sort((a,b)=>b.data.localeCompare(a.data)||b.id.localeCompare(a.id)).slice(0,6);
+  $('recent').innerHTML=l.length?l.map(e=>`<button class="mini" data-edit="${esc(e.id)}"><b>${esc(nomeCli(e))}</b><span class="v">${brl(valor(e))}</span><small>${dLbl(e.data)} · ${itens(e)}</small><small style="text-align:right;color:${e.pago?'var(--ok)':'var(--terra2)'}">${e.pago?'Recebido':'A receber'}</small></button>`).join(''):'<div class="empty">Nenhuma entrega lançada ainda.</div>'}
+$('recent').onclick=ev=>{const b=ev.target.closest('[data-edit]');if(b)editar(b.dataset.edit)};
+
+/* ===== Clientes ===== */
+let curC=null;
+function renderClientes(){const q=$('cSearch').value.trim().toLowerCase();const ym=hoje.slice(0,7);
+  const all=cliList();$('cCount').textContent=pl(all.length,'cliente cadastrado','clientes cadastrados');
+  const l=all.filter(c=>!q||(c.nome+' '+c.end+' '+c.resp).toLowerCase().includes(q));
+  $('cList').innerHTML=l.length?l.map(c=>{const mes=Object.values(S.entregas).filter(e=>e.cliente===c.id&&e.data.slice(0,7)===ym);
+    const v=mes.reduce((s,e)=>s+valor(e),0),due=mes.filter(e=>!e.pago).reduce((s,e)=>s+valor(e),0);
+    return `<button class="ccard" data-cli="${esc(c.id)}"><div class="hd"><span class="av">${esc(ini(c.nome))}</span><div><h3>${esc(c.nome)}</h3>${c.resp?`<span class="mut">${esc(c.resp)}</span>`:''}</div></div>
+    ${c.end?`<div class="ln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(c.end)}</div>`:''}
+    ${c.tel?`<div class="ln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(c.tel)}</div>`:''}
+    <div class="tags"><span class="tag">Confeitado ${brl(c.pConf)}</span><span class="tag">Pote ${brl(c.pPote)}</span><span class="tag t">Este mês ${brl(v)}</span>${due>0?`<span class="tag t">Em aberto ${brl(due)}</span>`:''}</div></button>`}).join('')
+    :`<div class="empty card" style="grid-column:1/-1">${q?'Nenhum cliente encontrado.':'Nenhum cliente cadastrado.<br>Toque em <b>+ Novo cliente</b>.'}</div>`}
+function abrirC(id){const c=id?S.clientes[id]:null;curC=c?{...c}:{id:uid(),nome:'',end:'',tel:'',resp:'',obs:'',pConf:32,pPote:6.9,novo:true};
+  $('cTit').textContent=c?'Editar cliente':'Novo cliente';$('cNome').value=curC.nome;$('cEnd').value=curC.end;$('cTel').value=curC.tel;$('cResp').value=curC.resp;$('cObs').value=curC.obs;
+  $('cPConf').value=fmtN(curC.pConf);$('cPPote').value=fmtN(curC.pPote);$('cDel').hidden=!c;$('cDel').classList.remove('arm');$('cDel').textContent='Excluir';openOv('ovC')}
+$('cNew').onclick=()=>abrirC(null);
+$('cList').onclick=ev=>{const b=ev.target.closest('[data-cli]');if(b)abrirC(b.dataset.cli)};
+$('cSearch').oninput=renderClientes;
+$('cSave').onclick=()=>{const nome=$('cNome').value.trim();if(!nome){toast('Informe o nome do cliente');$('cNome').focus();return}
+  const c=cleanC(curC.id,{nome,end:$('cEnd').value.trim(),tel:$('cTel').value.trim(),resp:$('cResp').value.trim(),obs:$('cObs').value.trim(),pConf:lerNum($('cPConf').value),pPote:lerNum($('cPPote').value)});
+  const era=curC.novo;put('clientes',c);closeOv();toast(era?'Cliente cadastrado':'Cliente atualizado');
+  if(cur&&cur.novo&&cur.cliente===c.id){cur.pConf=c.pConf;cur.pPote=c.pPote}syncForm()};
+$('cDel').onclick=()=>{const n=Object.values(S.entregas).filter(e=>e.cliente===curC.id).length;
+  arm($('cDel'),n?`Excluir? (${pl(n,'entrega fica','entregas ficam')} no histórico)`:'Confirmar exclusão',()=>{drop('clientes',curC.id);closeOv();toast('Cliente excluído');if(cur?.cliente===curC.id)novo();else syncForm()})};
+
+/* ===== Painel ===== */
+let ym=hoje.slice(0,7),filtro=null;
+const doMes=m=>Object.values(S.entregas).filter(e=>e.data.slice(0,7)===m);
+function renderPainel(){
+  const [y,m]=ym.split('-').map(Number);$('mes').textContent=MESES[m-1].replace(/^./,c=>c.toUpperCase())+' '+y;
+  const L=doMes(ym);let tot=0,rec=0,conf=0,pote=0,ab=0;
+  L.forEach(e=>{const v=valor(e);tot+=v;if(e.pago)rec+=v;else ab++;conf+=e.conf;pote+=e.pote});
+  $('kTot').textContent=brl(tot);$('kTotD').textContent=pl(L.length,'entrega','entregas');
+  $('kRec').textContent=brl(rec);$('kRecD').textContent=(tot?Math.round(rec/tot*100):0)+'% do mês';
+  $('kDue').textContent=brl(tot-rec);$('kDueD').textContent=ab+' em aberto';
+  $('kBol').textContent=conf+pote;$('kBolD').textContent=pl(conf,'confeitado','confeitados')+' · '+pl(pote,'pote','potes');
+  const nd=new Date(y,m,0).getDate(),dv=Array(nd).fill(0);L.forEach(e=>dv[+e.data.slice(8)-1]+=valor(e));
+  const mx=Math.max(...dv);$('dMax').textContent=mx?'Maior dia '+brl(mx):'';
+  $('days').innerHTML=dv.map((v,i)=>{const d=`${ym}-${pad(i+1)}`;return `<div class="${v?'':'z'}${d===hoje?' hj':''}" title="${pad(i+1)}/${pad(m)}: ${brl(v)}" aria-label="Dia ${i+1}: ${brl(v)}"><i style="height:${mx?(v/mx*100).toFixed(1):0}%"></i></div>`}).join('');
+  $('dlb').innerHTML=dv.map((_,i)=>`<span>${(i===0||(i+1)%5===0)?i+1:''}</span>`).join('');
+  const H=[];for(let k=5;k>=0;k--){const dt=new Date(y,m-1-k,1),key=`${dt.getFullYear()}-${pad(dt.getMonth()+1)}`;H.push({key,lbl:MESES[dt.getMonth()].slice(0,3)+'/'+String(dt.getFullYear()).slice(2),v:doMes(key).reduce((s,e)=>s+valor(e),0)})}
+  const hm=Math.max(1,...H.map(h=>h.v));
+  $('hist').innerHTML=H.map(h=>`<div class="hrow${h.key===ym?' cur':''}"><span>${h.lbl}</span><span class="tr"><i style="width:${(h.v/hm*100).toFixed(1)}%"></i></span><b>${brl(h.v)}</b></div>`).join('');
+  const ids=[...new Set([...cliList().map(c=>c.id),...L.map(e=>e.cliente)])];
+  const pc=ids.map(id=>{const l=L.filter(e=>e.cliente===id);return{id,nome:S.clientes[id]?.nome||l[0]?.clienteNome||'Cliente removido',v:l.reduce((s,e)=>s+valor(e),0),conf:l.reduce((s,e)=>s+e.conf,0),pote:l.reduce((s,e)=>s+e.pote,0),due:l.filter(e=>!e.pago).reduce((s,e)=>s+valor(e),0)}}).sort((a,b)=>b.v-a.v);
+  const pm=Math.max(1,...pc.map(p=>p.v));
+  $('clis').innerHTML=pc.length?pc.map(p=>`<button class="cli${filtro===p.id?' on':''}" data-f="${esc(p.id)}" aria-pressed="${filtro===p.id}"><b>${esc(p.nome)}</b><span class="v">${brl(p.v)}</span>
+    <small>${pl(p.conf,'confeitado','confeitados')} · ${pl(p.pote,'pote','potes')}</small><span class="due">${p.due>0?'Em aberto '+brl(p.due):''}</span><span class="tr"><i style="width:${(p.v/pm*100).toFixed(1)}%"></i></span></button>`).join(''):'<div class="empty">Sem clientes.</div>';
+  $('limpa').hidden=!filtro;
+  const lista=L.filter(e=>!filtro||e.cliente===filtro).sort((a,b)=>b.data.localeCompare(a.data)||nomeCli(a).localeCompare(nomeCli(b)));
+  $('lt').textContent=filtro?'Lançamentos · '+(pc.find(p=>p.id===filtro)?.nome||''):'Lançamentos';$('ltN').textContent=lista.length?pl(lista.length,'registro','registros'):'';
+  $('lista').innerHTML=lista.length?lista.map(e=>`<div class="row" role="button" tabindex="0" data-edit="${esc(e.id)}"><span class="dt">${dLbl(e.data)}</span>
+    <span><b>${esc(nomeCli(e))}</b><small>${itens(e)}</small></span><span class="val">${brl(valor(e))}</span>
+    <button class="st ${e.pago?'ok':'due'}" data-pay="${esc(e.id)}">${e.pago?'Recebido':'A receber'}</button>
+    <button class="rm" data-rm="${esc(e.id)}" aria-label="Excluir entrega">${TRASH}</button></div>`).join('')
+    :`<div class="empty">Nenhuma entrega ${filtro?'deste cliente ':''}neste mês.</div>`}
+const mudaMes=d=>{let [y,m]=ym.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=`${y}-${pad(m)}`;renderPainel()};
+$('prev').onclick=()=>mudaMes(-1);$('next').onclick=()=>mudaMes(1);
+$('clis').onclick=ev=>{const b=ev.target.closest('[data-f]');if(!b)return;filtro=filtro===b.dataset.f?null:b.dataset.f;renderPainel()};
+$('limpa').onclick=()=>{filtro=null;renderPainel()};
+$('lista').addEventListener('click',ev=>{
+  const rm=ev.target.closest('[data-rm]');if(rm){ev.stopPropagation();arm(rm,'Excluir?',()=>{drop('entregas',rm.dataset.rm);toast('Entrega excluída')});return}
+  const pay=ev.target.closest('[data-pay]');if(pay){ev.stopPropagation();const e=S.entregas[pay.dataset.pay];if(e){put('entregas',{...e,pago:!e.pago});toast(e.pago?'Marcado como a receber':'Pagamento recebido')}return}
+  const r=ev.target.closest('[data-edit]');if(r)editar(r.dataset.edit)});
+$('lista').addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('.row')){ev.preventDefault();editar(ev.target.dataset.edit)}});
+$('bResumo').onclick=()=>{const [y,m]=ym.split('-').map(Number),L=doMes(ym);const t=L.reduce((s,e)=>s+valor(e),0),r=L.filter(e=>e.pago).reduce((s,e)=>s+valor(e),0);
+  const by={};L.forEach(e=>{const n=nomeCli(e);by[n]=by[n]||{v:0,d:0,c:0,p:0};by[n].v+=valor(e);by[n].c+=e.conf;by[n].p+=e.pote;if(!e.pago)by[n].d+=valor(e)});
+  let txt=`*Bolos — ${MESES[m-1]} de ${y}*\nFaturamento: ${brl(t)}\nRecebido: ${brl(r)}\nA receber: ${brl(t-r)}\n`;
+  for(const [n,o] of Object.entries(by).sort((a,b)=>b[1].v-a[1].v))txt+=`\n• ${n}: ${brl(o.v)} (${o.c} confeitados, ${o.p} potes)${o.d>0?' — falta '+brl(o.d):''}`;
+  copiar(txt,'Resumo copiado')};
+$('bBackup').onclick=()=>copiar(JSON.stringify({app:'caderno-de-bolos',v:2,clientes:S.clientes,entregas:S.entregas}),'Backup copiado');
+$('bRestore').onclick=()=>{$('rTit').textContent='Restaurar backup';$('rTxt').value='';$('rGo').hidden=false;openOv('ovR')};
+$('rGo').onclick=()=>{let d;try{d=JSON.parse($('rTxt').value)}catch(e){toast('Texto de backup inválido');return}
+  let n=0;for(const col of ['clientes','entregas'])for(const [id,v] of Object.entries(d?.[col]||{})){const c=CLEAN[col](str(id,60),v);if(c){put(col,c);n++}}
+  closeOv();toast(n?pl(n,'registro restaurado','registros restaurados'):'Nada para restaurar')};
+
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',ev=>{if(ev.target===o||ev.target.closest('[data-close]'))closeOv()}));
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeOv()});
+
+function renderAll(){renderRecent();renderClientes();renderPainel();if(cur&&!cur.novo&&!S.entregas[cur.id])novo()}
+
+/* ===== início ===== */
+const hadCache=cacheLoad();
+function seedIfEmpty(){if(!Object.keys(S.clientes).length&&mode!=='claude'){SEED.forEach(c=>put('clientes',cleanC(c.id,c)))}}
+novo();renderAll();route();
+
+(async()=>{
+  if(CFG.supabaseUrl&&CFG.supabaseKey){
+    const login=CFG.exigirLogin!==false;
+    setSync('','Conectando…');
+    try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+    catch(e){setSync('warn','Sem internet — mostrando o último salvo');if(login){mode='supabase'}else if(!hadCache)seedIfEmpty();return}
+    sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:login,autoRefreshToken:login,detectSessionInUrl:login}});
+    const tela=(txt,msg,sair)=>{$('login').hidden=false;$('lTxt').textContent=txt;$('lMsg').hidden=!msg;$('lMsg').textContent=msg||'';
+      $('gTxt').textContent=sair?'Entrar com outra conta':'Entrar com Google';
+      $('gBtn').onclick=async()=>{if(sair)await sb.auth.signOut();const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(r.error){$('lMsg').hidden=false;$('lMsg').textContent='Não foi possível abrir o Google. Verifique a internet.'}}};
+    if(login){
+      const {data:{session}}=await sb.auth.getSession();
+      if(!session){tela('Entre com sua conta Google para ver e salvar as entregas.');return}
+      const em=(session.user.email||'').toLowerCase();
+      $('acct').hidden=false;$('uEmail').textContent=em;$('bSair').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem(LS)}catch(e){}location.reload()};
+      mode='supabase';
+      try{const {data:ac,error}=await sb.from('acesso').select('email').eq('email',em);if(error)throw error;
+        if(!ac.length){mode='local';tela('Esta conta ainda não tem acesso.','O e-mail '+em+' não está autorizado. Peça para incluir na lista de acesso.',true);return}}
+      catch(e){setSync('warn','Sem internet — mostrando o último salvo');addEventListener('online',()=>location.reload(),{once:true});return}
+    } else mode='supabase';
+    const load=async()=>{const {data,error}=await sb.from('registros').select('colecao,id,dados');if(error)throw error;
+      await flush();const pendIds=new Set(pend.map(p=>p.col+'/'+p.id));const N={clientes:{},entregas:{}};
+      data.forEach(r=>{if(CLEAN[r.colecao]){const v=CLEAN[r.colecao](r.id,r.dados);if(v)N[r.colecao][r.id]=v}});
+      for(const col of ['clientes','entregas']){for(const id in S[col])if(pendIds.has(col+'/'+id))N[col][id]=S[col][id];S[col]=N[col]}
+      cacheSave();if(!pend.length)setSync('on','Sincronizado');seedIfEmpty();renderAll();if(cur.novo)novo()};
+    try{await load()}catch(e){setSync('warn','Sem internet — mostrando o último salvo')}
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(()=>setSync('warn','Sem internet'))});
+    addEventListener('online',()=>load().catch(()=>{}));
+    return}
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(db){mode='claude';const tm=setTimeout(()=>setSync('warn','Sem conexão'),10000);
+    for(const col of ['clientes','entregas'])db.collection(col).onSnapshot(s=>{const N={};s.docs.forEach(d=>{const v=CLEAN[col](d.id,d.data());if(v)N[d.id]=v});S[col]=N;cacheSave();renderAll();if(col==='clientes'&&cur.novo&&!S.clientes[cur.cliente])novo();else if(col==='clientes')syncForm();
+      if(!s.metadata.fromCache){clearTimeout(tm);setSync('on','Sincronizado')}},()=>{clearTimeout(tm);setSync('warn','Salvo neste aparelho')});
+    return}
+  mode='local';setSync('','Salvo neste aparelho');seedIfEmpty();novo();renderAll();
+})();
+}
+</script>
+</body>
+</html>
